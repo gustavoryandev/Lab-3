@@ -1,0 +1,46 @@
+@startuml
+title Campus - arquitetura e pacotes implementados
+skinparam componentStyle rectangle
+package "frontend (React + Vite)" {
+  [main.jsx\nInterface por perfil] as UI
+  [api.js\nFetch + CSRF] as Client
+}
+package "backend (Java 25 / Spring Boot 4)" {
+  package config {
+    [SecurityConfig\nSessão, BCrypt e CSRF] as Security
+    [Bootstrap\nPrimeiro acesso] as Bootstrap
+  }
+  package web {
+    [ApiController] as Controller
+    [Requests / ApiErrors] as DTO
+  }
+  package service {
+    [CampusService] as Service
+    [EnrollmentRules] as Rules
+    [BackgroundJobs] as Jobs
+  }
+  package repository {
+    [UserRepository / CourseRepository\nDisciplineRepository / SemesterRepository] as Repo
+  }
+  package model {
+    [User / Course / Discipline\nSemester + objetos incorporados] as Model
+  }
+}
+database "MongoDB Atlas\nusers, courses, disciplines, semesters" as DB
+cloud "Sistema externo\nde cobranças" as Billing
+UI --> Client
+Client --> Security : HTTP /api (mesma origem)
+Security --> Controller
+Security --> Repo : autenticação
+Bootstrap --> Repo
+Controller --> DTO
+Controller --> Service
+Service --> Rules
+Service --> Repo
+Service --> Model
+Jobs --> Repo
+Jobs --> Rules
+Jobs --> Billing : POST + Idempotency-Key
+Repo --> Model
+Repo --> DB : driver MongoDB / TLS
+@enduml

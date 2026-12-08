@@ -1,0 +1,24 @@
+// Stubs da proposta conceitual v1. Referência documental, fora do código compilado.
+// A implementação final usa os nomes e serviços descritos em ../classes.puml.
+class Usuario {
+    String id, nome, usuario, senhaHash, perfil;
+    boolean autenticar(String usuario, String senha) { throw new UnsupportedOperationException(); }
+}
+class Curso { String id, nome; int creditos; }
+class Disciplina { String id, nome, cursoId; int creditos; }
+class Semestre {
+    String id; java.time.Instant inicio, fim;
+    void encerrar() { throw new UnsupportedOperationException(); }
+}
+class Oferta {
+    String id, disciplinaId, professorId, status;
+    java.util.List<Usuario> listarAlunos() { throw new UnsupportedOperationException(); }
+}
+class Matricula {
+    String alunoId, ofertaId, opcao;
+    void matricular() { throw new UnsupportedOperationException(); }
+    void cancelar() { throw new UnsupportedOperationException(); }
+}
+class NotificacaoCobranca {
+    void notificar(Matricula matricula) { throw new UnsupportedOperationException(); }
+}

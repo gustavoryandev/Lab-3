@@ -1,0 +1,45 @@
+@startuml
+title Campus - proposta estrutural inicial (v1)
+skinparam classAttributeIconSize 0
+class Usuario {
+  id: String
+  nome: String
+  usuario: String
+  senhaHash: String
+  perfil: Perfil
+  autenticar()
+}
+class Curso {
+  nome: String
+  creditos: int
+}
+class Disciplina {
+  nome: String
+  creditos: int
+}
+class Semestre {
+  inicio: Instant
+  fim: Instant
+  encerrar()
+}
+class Oferta {
+  status: StatusOferta
+  listarAlunos()
+}
+class Matricula {
+  opcao: TipoOpcao
+  matricular()
+  cancelar()
+}
+class NotificacaoCobranca {
+  notificar()
+}
+Usuario "*" --> "0..1" Curso : aluno
+Curso "1" -- "*" Disciplina
+Semestre "1" *-- "*" Oferta
+Disciplina "1" -- "*" Oferta
+Usuario "1" -- "*" Oferta : professor
+Usuario "1" -- "*" Matricula : aluno
+Oferta "1" -- "*" Matricula
+Matricula --> NotificacaoCobranca
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+title Campus - matrícula e cobrança
+actor Aluno
+participant React
+participant SecurityConfig
+participant ApiController
+participant CampusService
+participant EnrollmentRules
+database "MongoDB Atlas" as Mongo
+participant BackgroundJobs
+participant "Sistema de cobranças" as Billing
+Aluno -> React : Escolher disciplina e opção
+React -> SecurityConfig : POST /enrollments + sessão + CSRF
+SecurityConfig -> ApiController : Perfil ALUNO validado
+ApiController -> CampusService : enroll(aluno, semestre, escolha)
+CampusService -> Mongo : findById(semestre)
+Mongo --> CampusService : agregado com @Version
+CampusService -> EnrollmentRules : validar período, duplicidade, cotas e 60 vagas
+EnrollmentRules -> EnrollmentRules : incluir escolha e evento com seleção atual
+CampusService -> Mongo : save(semestre), condicional por versão
+alt versão atual
+  Mongo --> CampusService : sucesso atômico
+  CampusService --> React : 200
+else alteração concorrente
+  Mongo --> React : 409, atualizar e tentar novamente
+end
+loop a cada 30 segundos, se BILLING_URL definida
+  BackgroundJobs -> Mongo : ler eventos pendentes
+  BackgroundJobs -> Billing : POST snapshot + Idempotency-Key
+  alt HTTP 2xx
+    BackgroundJobs -> Mongo : ENVIADO (gravação versionada)
+  else falha
+    BackgroundJobs -> Mongo : tentativas + erro; preservar PENDENTE
+  end
+end
+@enduml

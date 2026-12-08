@@ -1,0 +1,110 @@
+@startuml
+title Campus - modelo implementado (v2)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+class User <<document>> {
+  +id: String
+  +username: String {unique}
+  +name: String
+  +passwordHash: String {JsonIgnore}
+  +role: Role
+  +courseId: String
+}
+class Course <<document>> {
+  +id: String
+  +name: String
+  +credits: int
+}
+class Discipline <<document>> {
+  +id: String
+  +name: String
+  +credits: int
+  +courseId: String
+}
+class Semester <<document>> {
+  +id: String
+  +version: Long
+  +name: String
+  +courseId: String
+  +opensAt: Instant
+  +closesAt: Instant
+  +status: Status
+}
+class Offering <<embedded>> {
+  +id: String
+  +disciplineId: String
+  +name: String
+  +credits: int
+  +professorId: String
+  +professorName: String
+  +status: OfferingStatus
+}
+class Selection <<record>> {
+  +studentId: String
+  +offeringId: String
+  +choice: Choice
+}
+class BillingEvent <<embedded>> {
+  +id: String
+  +sequence: long
+  +studentId: String
+  +semesterId: String
+  +reason: String
+  +createdAt: Instant
+  +status: String
+  +attempts: int
+  +lastError: String
+}
+class BillingItem <<record>> {
+  +offeringId: String
+  +name: String
+  +credits: int
+  +choice: Choice
+}
+class CampusService <<service>> {
+  +createUser(input): User
+  +updateUser(id,input): User
+  +saveCourse(id,input): Course
+  +saveDiscipline(id,input): Discipline
+  +createSemester(input): Semester
+  +enroll(student,id,input)
+  +cancel(student,id,offering)
+  +close(id)
+  +roster(user,id,offering): List
+  +views(user): List
+}
+class EnrollmentRules <<domain>> {
+  {static} +enroll(semester,student,offering,choice,now)
+  {static} +cancel(semester,student,offering,now)
+  {static} +close(semester)
+  {static} +event(semester,student,reason)
+}
+class BackgroundJobs <<component>> {
+  +closeExpired()
+  +dispatch()
+}
+User "*" --> "0..1" Course : courseId
+Course "1" <-- "*" Discipline : courseId
+Course "1" <-- "*" Semester : courseId
+Semester "1" *-- "1..100" Offering
+Semester "1" *-- "*" Selection
+Semester "1" *-- "*" BillingEvent
+BillingEvent "1" *-- "0..6" BillingItem
+Offering "*" --> "1" Discipline : disciplineId
+Offering "*" --> "1" User : professorId
+Selection "*" --> "1" User : studentId
+Selection "*" --> "1" Offering : offeringId
+CampusService --> EnrollmentRules
+CampusService --> Semester
+CampusService --> User
+CampusService --> Course
+CampusService --> Discipline
+BackgroundJobs --> EnrollmentRules
+BackgroundJobs --> Semester
+note bottom of Semester
+  Uma gravação atômica para vagas,
+  escolhas e eventos. @Version detecta
+  concorrência e retorna HTTP 409.
+end note
+@enduml

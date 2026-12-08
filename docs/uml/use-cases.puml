@@ -1,0 +1,48 @@
+@startuml
+left to right direction
+title Campus - casos de uso
+actor "Usuário" as User
+actor Aluno
+actor Professor
+actor Secretaria
+actor "Sistema de cobranças" as Billing
+actor "Agendador" as Clock
+Aluno --|> User
+Professor --|> User
+Secretaria --|> User
+rectangle Campus {
+  usecase "Autenticar com senha" as Login
+  usecase "Trocar senha" as Password
+  usecase "Consultar currículo" as Curriculum
+  usecase "Matricular em até 4 obrigatórias\ne 2 optativas" as Enroll
+  usecase "Cancelar matrícula\nno período" as Cancel
+  usecase "Consultar alunos da\nprópria turma" as Roster
+  usecase "Manter cursos,\ndisciplinas e pessoas" as Manage
+  usecase "Publicar currículo com\nprofessores e período" as Publish
+  usecase "Encerrar matrículas e\navaliar mínimo de 3 alunos" as Close
+  usecase "Registrar notificação\nde cobrança" as Event
+  usecase "Entregar e reenviar\nnotificações pendentes" as Deliver
+  usecase "Consultar entregas\nde cobrança" as Audit
+}
+User --> Login
+User --> Password
+Aluno --> Curriculum
+Aluno --> Enroll
+Aluno --> Cancel
+Professor --> Roster
+Secretaria --> Roster
+Secretaria --> Manage
+Secretaria --> Publish
+Secretaria --> Close
+Secretaria --> Audit
+Clock --> Close
+Clock --> Deliver
+Enroll ..> Event : <<include>>
+Cancel ..> Event : <<include>>
+Close ..> Event : <<include>>
+Deliver --> Billing
+note bottom of Enroll
+  Exige login, período aberto,
+  mesmo curso e vaga (máximo 60).
+end note
+@enduml
